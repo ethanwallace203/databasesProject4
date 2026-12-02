@@ -1,0 +1,55 @@
+from helpers.functions import connect
+from helpers.types import Product
+from pymysql import MySQLError
+from crudFactory import insert, update, delete, select 
+
+
+def create(fields: Product):
+    ProductInsert = insert("PRODUCT")
+    conn = connect()
+    with conn:
+        try:
+            with conn.cursor() as cursor:
+                ProductInsert(cursor, fields)
+            conn.commit()
+        except MySQLError as e:
+            conn.rollback()
+            print("Failed: ", e)
+
+
+def update(fields: Product, key_dic):
+    ProductUpdate = update("PRODUCT")
+    conn = connect()
+    with conn:
+        with conn.cursor() as cursor:
+            try:
+                ProductUpdate(cursor, fields, key_dic)
+                conn.commit()
+            except MySQLError as e:
+                conn.rollback()
+                print("Failed: ", e)
+
+
+def delete(key_dic):
+    ProductDelete = delete("PRODUCT")
+    conn = connect()
+    with conn:
+        with conn.cursor() as cursor:
+            try:
+                ProductDelete(cursor, key_dic)
+                conn.commit()
+            except MySQLError as e:
+                conn.rollback()
+                print("Failed: ", e)
+
+def select(key_dic, columns, conjunction):
+    ProductSelect = select("PRODUCT")
+    conn = connect()
+    with conn:
+        with conn.cursor() as cursor:
+            try:
+                return ProductSelect(cursor, key_dic, columns, conjunction)
+            except MySQLError as e:
+                conn.rollback()
+                print("Failed: ", e)
+                return []
