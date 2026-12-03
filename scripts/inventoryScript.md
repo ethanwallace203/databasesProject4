@@ -7,4 +7,4 @@ Which operation would you like to perform on the inventory
 5. create a stock report for an item across all stores
 0. back
 
-Enter the number corresponding to your choice: 
+Enter the number corresponding to your choice:

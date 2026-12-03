@@ -1,6 +1,8 @@
 from datetime import date
 from decimal import Decimal
 
+toDate = date.fromisoformat
+
 def toBool(text):
     value = text.strip().lower()
     if value in ("yes", "y", "true", "1"):

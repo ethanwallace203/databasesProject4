@@ -1,5 +1,6 @@
 import pymysql
 from pymysql.constants import CLIENT
+<<<<<<< HEAD
 import discountOperationHandler
 import customerOperationHandler
 import productOperationHandler
@@ -10,11 +11,18 @@ import rewardOperationHandler
 import storeTransactionHandler
 import inventoryOperationHandler
 from crudparameterBuilder import create, read
+=======
+from operationHandlers import productOperationHandler, customerOperationHandler, discountOperationHandler, inventoryOperationHandler, rewardOperationHandler, salesOperationHandler, staffOperationHandler, storeOperationHandler, storeTransactionHandler, salesOperationHandler
+from parameterBuilders.crudParameterBuilder import create, read, update, delete
+>>>>>>> 45c3261b9dc1f734b3b798e39ae74c5b09ed29f4
 from datetime import date
 from helpers.types import (
     Product, Staff, Store, Discount, Member, Stock
 )
+<<<<<<< HEAD
 
+=======
+>>>>>>> 45c3261b9dc1f734b3b798e39ae74c5b09ed29f4
 
 conn = pymysql.connect(
     host="localhost", user="root", passwd="root", client_flag=CLIENT.MULTI_STATEMENTS
@@ -23,13 +31,13 @@ conn = pymysql.connect(
 with conn:
     with conn.cursor() as cursor:
         print("Creating Database and Tables")
-        with open("startup/startup.sql", "r") as f:
+        with open("frontEnd/startup.sql", "r") as f:
             sql = f.read()
         cursor.execute(sql)
         while cursor.nextset():
             pass
         print("inserting data into tables")
-        with open("startup/seedData.sql", "r") as f:
+        with open("frontEnd/seedData.sql", "r") as f:
             sql = f.read()
         cursor.execute(sql)
         while cursor.nextset():
@@ -96,6 +104,7 @@ menuModules = {
     9: storeTransactionHandler,    # Complete a Transaction
 }
 
+<<<<<<< HEAD
 
 operationMap = {
     1: {  # Products
@@ -157,6 +166,69 @@ operationMap = {
     }
 }
 
+=======
+
+operationMap = {
+    1: {  # Products
+        1: {"function": "create_product", "input": "create", "type": Product},
+        2: {"function": "update_product", "input": "update", "type": Product},
+        3: {"function": "delete_product", "input": "delete", "type": Product},
+        4: {"function": "select_product", "input": "read", "type": Product}
+    },
+
+    2: {  # Discounts
+        1: {"function": "create_discount", "input": "create", "type": Discount},
+        2: {"function": "update_discount", "input": "update", "type": Discount},
+        3: {"function": "delete_discount", "input": "delete", "type": Discount},
+        4: {"function": "select_discount", "input": "read", "type": Discount}
+    },
+
+    3: {  # Staff
+        1: {"function": "create_staff", "input": "create", "type": Staff},
+        2: {"function": "update_staff", "input": "update", "type": Staff},
+        3: {"function": "delete_staff", "input": "delete", "type": Staff},
+        4: {"function": "select_staff", "input": "read", "type": Staff}
+    },
+
+    4: {  # Stores
+        1: {"function": "create_store", "input": "create", "type": Store},
+        2: {"function": "update_store", "input": "update", "type": Store},
+        3: {"function": "delete_store", "input": "delete", "type": Store},
+        4: {"function": "select_store", "input": "read", "type": Store}
+    },
+
+    5: {  # Inventory
+        1: {"function": "create_inventory", "input": "create", "type": Stock},
+        2: {"function": "update_inventory", "input": "update", "type": Stock},
+        3: {"function": "delete_inventory", "input": "delete", "type": Stock},
+        4: {"function": "select_inventory", "input": "read", "type": Stock},
+        5: {"function": "increaseInventory", "input": "increase", "type": None}
+    },
+
+    6: {  # Customers
+        1: {"function": "create_customer", "input": "create", "type": Member},
+        2: {"function": "update_customer", "input": "update", "type": Member},
+        3: {"function": "delete_customer", "input": "delete", "type": Member},
+        4: {"function": "select_customer", "input": "read", "type": Member},
+        5: {"function": "select_customer", "input": "calculate", "type": Member},
+    },
+
+    7: {  # Sales
+        1: {"function": "create_sale", "input": "create", "type": None},
+        2: {"function": "update_sale", "input": "update", "type": None},
+        3: {"function": "select_sale", "input": "read", "type": None}
+    },
+
+    8: {  # Rewards
+        1: {"function": "monthlyReward", "input": "monthly"},
+        2: {"function": "quarterlyReward", "input": "quarterly"}
+    },
+
+    9: {  # Transaction
+        1: {"function": "recordTransaction", "input": "transaction", "type": None}
+    }
+}
+>>>>>>> 45c3261b9dc1f734b3b798e39ae74c5b09ed29f4
 
 def homeMenu():
     with open("scripts/startupScript.md", "r", encoding="utf-8") as f:
@@ -198,6 +270,9 @@ def getOperation(desiredOperation):
 
     return newOperation
 
+def runManageSales():
+    with open("scripts/salesScript.md") as salesScript:
+        print(salesScript)
 
 def runOperation(desiredOperation, specificOperationAnswer):
 
@@ -210,6 +285,7 @@ def runOperation(desiredOperation, specificOperationAnswer):
     module = menuModules[desiredOperation]
     action = getattr(module, operation["function"])
     inputType = operation["input"]
+<<<<<<< HEAD
 
     if inputType == "create":
         fields = create(operation["type"]())
@@ -297,3 +373,38 @@ while True:
         continue
 
     runOperation(desiredOperation, specificOperationAnswer)
+=======
+
+
+
+
+
+
+    elif inputType == "transaction":
+        
+
+    else:
+        print("Unknown input type.")
+        return
+
+    if results is not None:
+        if isinstance(results, (list, tuple)):
+            for row in results:
+                print(row)
+        else:
+            print(results)
+
+
+def swagaholics():
+    while True:
+        desiredOperation = (
+            homeMenu()
+        )  # returns answer as a int to be mapped to the dictionary
+        if desiredOperation == 0:
+            print("\nHave a good day!!")
+            break
+        specificOperationAnswer = getOperation(desiredOperation)
+        if specificOperationAnswer == 0:
+            continue
+        runOperation(desiredOperation, specificOperationAnswer)
+>>>>>>> 45c3261b9dc1f734b3b798e39ae74c5b09ed29f4
