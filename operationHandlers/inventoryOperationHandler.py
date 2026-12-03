@@ -1,4 +1,3 @@
-
 from helpers.functions import connect
 from helpers.types import Stock
 from pymysql import MySQLError

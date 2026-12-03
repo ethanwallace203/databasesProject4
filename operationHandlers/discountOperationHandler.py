@@ -1,7 +1,7 @@
 from helpers.functions import connect
 from helpers.types import Discount
 from pymysql import MySQLError
-from crudFactory import insert, update, delete, select 
+from operationHandlers.crudFactory import insert, update, delete, select 
 
 
 def create(fields: Discount):

@@ -11,10 +11,10 @@ def insert(table):
 def insertBuilder(data, table):
     fieldList = [
         f.name for f in dataclasses.fields(data) if getattr(data, f.name) is not None
-    ]
+    ] #columns you wish to insert into
     if not fieldList:
         raise ValueError("nothing to insert")
-    valueTuple = tuple([getattr(data, f) for f in fieldList])
+    valueTuple = tuple([getattr(data, f) for f in fieldList]) #Values to insert into the columns
     placeHolderString = ", ".join(["%s"] * len(fieldList))
     columnString = ", ".join(fieldList)
     return f"INSERT INTO {table} ({columnString}) VALUES ({placeHolderString})", valueTuple
@@ -31,7 +31,7 @@ def updateBuilder(data, table, key_dic):
     fieldList = [
         f.name
         for f in dataclasses.fields(data)
-        if f.name not in key_dic and getattr(data, f.name) is not None
+        if getattr(data, f.name) is not None
     ]
     if not fieldList:
         raise ValueError("nothing to update")
@@ -71,17 +71,22 @@ def select(table):
 
 
 def selectBuilder(table, columns, key_dic, conjunctions): #key_dic is column: term
-    if not key_dic:
-        raise ValueError("need at least one key")
     columnString = ", ".join(columns) 
-    valueTuple = tuple([f"%{key}%" for key in key_dic.values()])
+    valueTuple = tuple()
+    sql = f"SELECT {columnString} FROM {table}"
 
-    keyList = [f"{keyColumn} LIKE %s" for keyColumn in key_dic]
-    whereString = ""
-    if len(keyList) == len(conjunctions):
-        conjunctions = conjunctions[0:-1]
-    for i, conj in enumerate(conjunctions):
-        whereString += f"{keyList[i]} {conj} "
-  
-    whereString += keyList[-1]
-    return f"SELECT {columnString} FROM {table} WHERE {whereString}", valueTuple
+    if key_dic:
+        keyList = [f"{keyColumn} LIKE %s" for keyColumn in key_dic]
+        whereString = ""
+
+        if len(keyList) == len(conjunctions):
+            conjunctions = conjunctions[0:-1]
+
+        for i, conj in enumerate(conjunctions):
+            whereString += f"{keyList[i]} {conj} "
+
+        whereString += keyList[-1]
+        sql = f"{sql} WHERE {whereString}"
+
+        valueTuple = tuple([f"%{key}%" for key in key_dic.values()])
+    return sql , valueTuple
