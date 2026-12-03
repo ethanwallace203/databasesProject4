@@ -9,6 +9,11 @@ def toBool(text):
         return False
     raise ValueError("expected yes or no")
 
+
+def toDate(text):
+    return date.fromisoformat(text.strip())   # expects YYYY-MM-DD
+
+
 phonePattern = r"\d{3}-\d{3}-\d{4}"
 
 rules = {

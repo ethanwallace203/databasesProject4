@@ -49,13 +49,13 @@ def updateBuilder(data, table, key_dic):
 
 
 def delete(table):
-    def newDelete(cursor, key_dic): #key_dic is column: term
+    def newDelete(cursor, key_dic):  # key_dic is column: term
         sql, valueTuple = deleteBuilder(table, key_dic)
         cursor.execute(sql, valueTuple)
     return newDelete
 
 
-def deleteBuilder(table, key_dic): #key_dic is column: term
+def deleteBuilder(table, key_dic):  # key_dic is column: term
     if not key_dic:
         raise ValueError("need at least one key")
     keyList = [f"{keyColumn} = %s" for keyColumn in key_dic]
@@ -63,25 +63,38 @@ def deleteBuilder(table, key_dic): #key_dic is column: term
     return f"DELETE FROM {table} WHERE {whereString}", tuple(key_dic.values())
 
 def select(table): 
-    def newSelect(cursor, key_dic, columns, conjunctions): #key_dic is column: term
+    def newSelect(cursor, key_dic, columns, conjunctions):  # key_dic is column: term
         sql, valueTuple = selectBuilder(table, columns, key_dic, conjunctions)
         cursor.execute(sql, valueTuple)
         return cursor.fetchall()
     return newSelect
 
 
-def selectBuilder(table, columns, key_dic, conjunctions): #key_dic is column: term
+def selectBuilder(table, columns, key_dic, conjunctions):
+    if not columns:
+        raise ValueError("need at least one column to select")
+
+    columnString = ", ".join(columns)
+
     if not key_dic:
-        raise ValueError("need at least one key")
-    columnString = ", ".join(columns) 
-    valueTuple = tuple([f"%{key}%" for key in key_dic.values()])
+        return f"SELECT {columnString} FROM {table}", ()
 
     keyList = [f"{keyColumn} LIKE %s" for keyColumn in key_dic]
-    whereString = ""
-    if len(keyList) == len(conjunctions):
-        conjunctions = conjunctions[0:-1]
+    valueTuple = tuple(f"%{key}%" for key in key_dic.values())
+
+    if len(conjunctions) != len(keyList) - 1:
+        raise ValueError("incorrect number of conjunctions")
+
+    for conj in conjunctions:
+        if conj not in ("AND", "OR"):
+            raise ValueError("invalid conjunction")
+
+    whereString = keyList[0]
+
     for i, conj in enumerate(conjunctions):
-        whereString += f"{keyList[i]} {conj} "
-  
-    whereString += keyList[-1]
-    return f"SELECT {columnString} FROM {table} WHERE {whereString}", valueTuple
+        whereString += f" {conj} {keyList[i + 1]}"
+
+    return (
+        f"SELECT {columnString} FROM {table} WHERE {whereString}",
+        valueTuple
+    )
