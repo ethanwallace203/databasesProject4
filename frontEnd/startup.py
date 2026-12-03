@@ -1,10 +1,7 @@
 import pymysql
 from pymysql.constants import CLIENT
-import discountOperationHandler
-import customerOperationHandler
-import productOperationHandler
-import staffOperationHandler
-import storeOperationHandler
+from operationHandlers import customerOperationHandler, discountOperationHandler, inventoryOperationHandler, rewardOperationHandler, salesOperationHandler, staffOperationHandler, storeOperationHandler, storeTransactionHandler, salesOperationHandler
+
 
 
 conn = pymysql.connect(
@@ -14,13 +11,13 @@ conn = pymysql.connect(
 with conn:
     with conn.cursor() as cursor:
         print("Creating Database and Tables")
-        with open("startup/startup.sql", "r") as f:
+        with open("frontEnd/startup.sql", "r") as f:
             sql = f.read()
         cursor.execute(sql)
         while cursor.nextset():
             pass
         print("inserting data into tables")
-        with open("startup/seedData.sql", "r") as f:
+        with open("frontEnd/seedData.sql", "r") as f:
             sql = f.read()
         cursor.execute(sql)
         while cursor.nextset():
@@ -65,19 +62,6 @@ operationAmount = {
     9: 0,  # Transaction
 }
 
-menuModules = {
-    1: productOperationHandler,    # Manage Products
-    2: discountOperationHandler,   # Manage Discounts
-    3: staffOperationHandler,      # Manage Staff
-    4: storeOperationHandler,      # Manage Stores
-    5: None,                       # Manage Inventory
-    6: customerOperationHandler,   # Manage Members
-    7: None,                       # Manage Sales
-    8: None,                       # Manage Rewards
-    9: None,                       # Complete a Transaction
-    0: None,                       # Exit
-}
-
 crudSelect = {
     1: "create",
     2: "read",
@@ -91,6 +75,7 @@ crudinputSelector = {
     3: "update",
     4: "delete",
 }
+
 
 def homeMenu():
     with open("scripts/startupScript.md", "r", encoding="utf-8") as f:
@@ -132,22 +117,23 @@ def getOperation(desiredOperation):
 
     return newOperation
 
+def runManageSales():
+    with open("scripts/salesScript.md") as salesScript:
+        print(salesScript)
 
 def runScript(table, operation):
     table + operation
 
-
-while True:
-    desiredOperation = (
-        homeMenu()
-    )  # returns answer as a int to be mapped to the dictionary
-    if desiredOperation == 0:
-        print("\nHave a good day!!")
-        break
-    specificOperationAnswer = getOperation(desiredOperation)
-    if specificOperationAnswer == 0:
-        continue
-    if desiredOperation < 5:
-
-        getattr(menuModules, crudSelect[specificOperationAnswer])()
-    
+def swagaholics():
+    while True:
+        desiredOperation = (
+            homeMenu()
+        )  # returns answer as a int to be mapped to the dictionary
+        if desiredOperation == 0:
+            print("\nHave a good day!!")
+            break
+        specificOperationAnswer = getOperation(desiredOperation)
+        if specificOperationAnswer == 0:
+            continue
+        if desiredOperation < 5:
+            getattr(menuModules, crudSelect[specificOperationAnswer])()
