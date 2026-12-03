@@ -180,16 +180,16 @@ INSERT INTO Transactionitem (Transactionid, Productid, Quantity) VALUES (
     5, 5, 1
 );
 -- Discount
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
+INSERT INTO Discount (Productid, Discountint, IsRate, Datevalidity) VALUES (
     1, 10, 1, '2026-12-31'
 );
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
+INSERT INTO Discount (Productid, Discountint, IsRate, Datevalidity) VALUES (
     3, 2, 0, '2026-12-15'
 );
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
+INSERT INTO Discount (Productid, Discountint, IsRate, Datevalidity) VALUES (
     4, 15, 1, '2027-01-15'
 );
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
+INSERT INTO Discount (Productid, Discountint, IsRate, Datevalidity) VALUES (
     5, 5, 1, '2026-10-31'
 );
 -- Stock
