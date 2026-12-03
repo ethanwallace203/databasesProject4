@@ -4,7 +4,7 @@ from pymysql import MySQLError
 from crudFactory import insert, update, delete, select 
 
 
-def create(fields: Store):
+def create_store(fields: Store):
     StoreInsert = insert("Store")
     conn = connect()
     with conn:
@@ -17,7 +17,7 @@ def create(fields: Store):
             print("Failed: ", e)
 
 
-def update(fields: Store, key_dic):
+def update_store(fields: Store, key_dic):
     StoreUpdate = update("Store")
     conn = connect()
     with conn:
@@ -30,7 +30,7 @@ def update(fields: Store, key_dic):
                 print("Failed: ", e)
 
 
-def delete(key_dic):
+def delete_store(key_dic):
     StoreDelete = delete("Store")
     conn = connect()
     with conn:
@@ -42,7 +42,7 @@ def delete(key_dic):
                 conn.rollback()
                 print("Failed: ", e)
 
-def select(key_dic, columns, conjunction):
+def select_store(key_dic, columns, conjunction):
     StoreSelect = select("Store")
     conn = connect()
     with conn:

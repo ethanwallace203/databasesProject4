@@ -1,4 +1,5 @@
-import dataclasses, re
+import dataclasses
+import re
 from helpers.rules import rules, converters
 
 
@@ -9,13 +10,13 @@ def create(data):
         pattern = ""
         maxLen = ""
         while True:
-            fieldRules = rules.get(type(data).__name__).get(fields, {})
+            fieldRules = rules.get(type(data).__name__).get(field, {})
             if fieldRules.get("required"):
                 required += " This field is required"
             if "pattern" in fieldRules:
-                pattern = f"it must follow this pattern {fieldRules.get("pattern")}"
+                pattern = f"it must follow this pattern {fieldRules.get('pattern')}"
             if "maxLen" in fieldRules:
-                maxLen = f"max length of {fieldRules.get("maxLen")}"
+                maxLen = f"max length of {fieldRules.get('maxLen')}"
             text = input(f"input {field} exactly {pattern} {maxLen} {required}")
 
             if text == "":
@@ -33,15 +34,16 @@ def create(data):
                     print("\nInput did not match the pattern\n")
                     continue
             try:
-                typeName =  fieldRules.get("type", str)
+                typeName = fieldRules.get("type", str)
                 realType = converters[typeName]
-                text = (text);
+                text = realType(text)
             except ValueError:
                 print("Incorrect field type")
                 continue
             setattr(data, field, text)
             break
     return data
+
 
 conjunctionSelection = {
     1: "AND",
@@ -56,8 +58,11 @@ def read(data):
     columns = []
     while True:
         print("*" + fieldList)
-        if columns 
-        whereColumn = input("which column(s) do you wish to see").strip()
+        if columns:
+            whereColumn = input("which column(s) do you wish to see").strip()
+            columns.append(whereColumn)
+        else:
+            whereColumn = input("which column(s) do you wish to see").strip()
         break
     while True:
         print(fieldList)
@@ -71,13 +76,15 @@ def read(data):
         key_dic[whereColumn] = filterTerm
 
         with open("scripts/conjuctionScript.md", "r", encoding="utf-8") as f:
-                print(f.read())
+            print(f.read())
         conj = input()
         if conj == 0: 
             break
-        else
+        else:
             conjunction.append(conjunctionSelection[conj])
 
-def update():
+def update(data):
+    pass
     
-def delete():
+def delete(data):
+    pass

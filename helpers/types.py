@@ -83,3 +83,4 @@ class SignUp:
     staffID: int | None = None
     storeID: int | None = None
     dateOfSignUp: datetime.date | None = None
+
