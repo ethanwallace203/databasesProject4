@@ -180,20 +180,17 @@ INSERT INTO Transactionitem (Transactionid, Productid, Quantity) VALUES (
     5, 5, 1
 );
 -- Discount
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
-    1, '10% off wireless mouse', '2026-12-31'
+INSERT INTO Discount (Productid, Discountint, IsRate, Datevalidity) VALUES (
+    1, 10, 1, '2026-12-31'
 );
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
-    2, 'Buy one get one 50% off', '2026-11-30'
+INSERT INTO Discount (Productid, Discountint, IsRate, Datevalidity) VALUES (
+    3, 2, 0, '2026-12-15'
 );
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
-    3, '$2 off phone cases', '2026-12-15'
+INSERT INTO Discount (Productid, Discountint, IsRate, Datevalidity) VALUES (
+    4, 15, 1, '2027-01-15'
 );
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
-    4, '15% off bluetooth speaker', '2027-01-15'
-);
-INSERT INTO Discount (Productid, Discountinfo, Datevalidity) VALUES (
-    5, '5% off laptop stand', '2026-10-31'
+INSERT INTO Discount (Productid, Discountint, IsRate, Datevalidity) VALUES (
+    5, 5, 1, '2026-10-31'
 );
 -- Stock
 INSERT INTO Stock (Storeid, Productid, Quantity) VALUES (1, 1, 40);
