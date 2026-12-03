@@ -1,20 +1,11 @@
 import pymysql
 from pymysql.constants import CLIENT
-import discountOperationHandler
-import customerOperationHandler
-import productOperationHandler
-import salesOperationHandler
-import staffOperationHandler
-import storeOperationHandler
-import rewardOperationHandler
-import storeTransactionHandler
-import inventoryOperationHandler
-from crudparameterBuilder import create, read
+from operationHandlers import productOperationHandler, customerOperationHandler, discountOperationHandler, inventoryOperationHandler, rewardOperationHandler, salesOperationHandler, staffOperationHandler, storeOperationHandler, storeTransactionHandler, salesOperationHandler
+from parameterBuilders.crudParameterBuilder import create, read, update, delete
 from datetime import date
 from helpers.types import (
     Product, Staff, Store, Discount, Member, Stock
 )
-
 
 conn = pymysql.connect(
     host="localhost", user="root", passwd="root", client_flag=CLIENT.MULTI_STATEMENTS
@@ -23,13 +14,13 @@ conn = pymysql.connect(
 with conn:
     with conn.cursor() as cursor:
         print("Creating Database and Tables")
-        with open("startup/startup.sql", "r") as f:
+        with open("frontEnd/startup.sql", "r") as f:
             sql = f.read()
         cursor.execute(sql)
         while cursor.nextset():
             pass
         print("inserting data into tables")
-        with open("startup/seedData.sql", "r") as f:
+        with open("frontEnd/seedData.sql", "r") as f:
             sql = f.read()
         cursor.execute(sql)
         while cursor.nextset():
@@ -138,7 +129,8 @@ operationMap = {
         1: {"function": "create_customer", "input": "create", "type": Member},
         2: {"function": "update_customer", "input": "update", "type": Member},
         3: {"function": "delete_customer", "input": "delete", "type": Member},
-        4: {"function": "select_customer", "input": "read", "type": Member}
+        4: {"function": "select_customer", "input": "read", "type": Member},
+        5: {"function": "select_customer", "input": "calculate", "type": Member},
     },
 
     7: {  # Sales
@@ -156,7 +148,6 @@ operationMap = {
         1: {"function": "recordTransaction", "input": "transaction", "type": None}
     }
 }
-
 
 def homeMenu():
     with open("scripts/startupScript.md", "r", encoding="utf-8") as f:
@@ -198,6 +189,9 @@ def getOperation(desiredOperation):
 
     return newOperation
 
+def runManageSales():
+    with open("scripts/salesScript.md") as salesScript:
+        print(salesScript)
 
 def runOperation(desiredOperation, specificOperationAnswer):
 
@@ -211,65 +205,13 @@ def runOperation(desiredOperation, specificOperationAnswer):
     action = getattr(module, operation["function"])
     inputType = operation["input"]
 
-    if inputType == "create":
-        fields = create(operation["type"]())
-        results = action(fields)
 
-    elif inputType == "update":
-        fields = create(operation["type"]())
-        key_dic, columns, conjunction = read(operation["type"]())
-        results = action(fields, key_dic)
 
-    elif inputType == "delete":
-        key_dic, columns, conjunction = read(operation["type"]())
-        results = action(key_dic)
 
-    elif inputType == "read":
-        key_dic, columns, conjunction = read(operation["type"]())
-        results = action(key_dic, columns, conjunction)
 
-    elif inputType == "monthly":
-        year = int(input("Enter year: "))
-        month = int(input("Enter month (1-12): "))
-        results = action(year, month)
-
-    elif inputType == "quarterly":
-        year = int(input("Enter year: "))
-        quarter = int(input("Enter quarter (1-4): "))
-        results = action(year, quarter)
-
-    elif inputType == "increase":
-        storeID = int(input("Enter store ID: "))
-        productID = int(input("Enter product ID: "))
-        amount = int(input("Enter quantity to add: "))
-        results = action(storeID, productID, amount)
 
     elif inputType == "transaction":
-        transactionID = int(input("Enter transaction ID: "))
-        storeID = int(input("Enter store ID: "))
-        customerID = int(input("Enter customer ID: "))
-        staffID = int(input("Enter staff ID: "))
-
-        saleDate = date.fromisoformat(
-            input("Enter sale date (YYYY-MM-DD): ")
-        )
-
-        items = []
-        itemCount = int(input("How many different products are being purchased? "))
-
-        for i in range(itemCount):
-            productID = int(input(f"Enter product ID for item {i + 1}: "))
-            quantity = int(input(f"Enter quantity for item {i + 1}: "))
-            items.append((productID, quantity))
-
-        results = action(
-            transactionID,
-            storeID,
-            customerID,
-            staffID,
-            saleDate,
-            items
-        )
+        
 
     else:
         print("Unknown input type.")
@@ -283,17 +225,15 @@ def runOperation(desiredOperation, specificOperationAnswer):
             print(results)
 
 
-while True:
-
-    desiredOperation = homeMenu()
-
-    if desiredOperation == 0:
-        print("\nHave a good day!!")
-        break
-
-    specificOperationAnswer = getOperation(desiredOperation)
-
-    if specificOperationAnswer == 0:
-        continue
-
-    runOperation(desiredOperation, specificOperationAnswer)
+def swagaholics():
+    while True:
+        desiredOperation = (
+            homeMenu()
+        )  # returns answer as a int to be mapped to the dictionary
+        if desiredOperation == 0:
+            print("\nHave a good day!!")
+            break
+        specificOperationAnswer = getOperation(desiredOperation)
+        if specificOperationAnswer == 0:
+            continue
+        runOperation(desiredOperation, specificOperationAnswer)
