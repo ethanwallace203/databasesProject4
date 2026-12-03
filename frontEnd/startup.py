@@ -7,9 +7,12 @@ import salesOperationHandler
 import staffOperationHandler
 import storeOperationHandler
 import rewardOperationHandler
+import storeTransactionHandler
+import inventoryOperationHandler
 from crudparameterBuilder import create, read
+from datetime import date
 from helpers.types import (
-    Product, Staff, Store, Discount, Member
+    Product, Staff, Store, Discount, Member, Stock
 )
 
 
@@ -51,6 +54,7 @@ menuTypes = {
     2: Discount,
     3: Staff,
     4: Store,
+    5: Stock,
     6: Member,
 }
 
@@ -74,10 +78,10 @@ operationAmount = {
     3: 4,  # Staff
     4: 4,  # Stores
     5: 5,  # Inventory
-    6: 5,  # Customers
+    6: 4,  # Customers
     7: 3,  # Sales
     8: 2,  # Rewards
-    9: 0,  # Transaction
+    9: 1,  # Transaction
 }
 
 menuModules = {
@@ -85,12 +89,11 @@ menuModules = {
     2: discountOperationHandler,   # Manage Discounts
     3: staffOperationHandler,      # Manage Staff
     4: storeOperationHandler,      # Manage Stores
-    5: None,                       # Manage Inventory
+    5: inventoryOperationHandler,  # Manage Inventory
     6: customerOperationHandler,   # Manage Members
     7: salesOperationHandler,      # Manage Sales
     8: rewardOperationHandler,     # Manage Rewards
-    9: None,                       # Complete a Transaction
-    0: None,                       # Exit
+    9: storeTransactionHandler,    # Complete a Transaction
 }
 
 
@@ -123,6 +126,14 @@ operationMap = {
         4: {"function": "select_store", "input": "read", "type": Store}
     },
 
+    5: {  # Inventory
+        1: {"function": "create_inventory", "input": "create", "type": Stock},
+        2: {"function": "update_inventory", "input": "update", "type": Stock},
+        3: {"function": "delete_inventory", "input": "delete", "type": Stock},
+        4: {"function": "select_inventory", "input": "read", "type": Stock},
+        5: {"function": "increaseInventory", "input": "increase", "type": None}
+    },
+
     6: {  # Customers
         1: {"function": "create_customer", "input": "create", "type": Member},
         2: {"function": "update_customer", "input": "update", "type": Member},
@@ -130,9 +141,19 @@ operationMap = {
         4: {"function": "select_customer", "input": "read", "type": Member}
     },
 
+    7: {  # Sales
+        1: {"function": "create_sale", "input": "create", "type": None},
+        2: {"function": "update_sale", "input": "update", "type": None},
+        3: {"function": "select_sale", "input": "read", "type": None}
+    },
+
     8: {  # Rewards
         1: {"function": "monthlyReward", "input": "monthly"},
         2: {"function": "quarterlyReward", "input": "quarterly"}
+    },
+
+    9: {  # Transaction
+        1: {"function": "recordTransaction", "input": "transaction", "type": None}
     }
 }
 
@@ -187,51 +208,79 @@ def runOperation(desiredOperation, specificOperationAnswer):
         return
 
     module = menuModules[desiredOperation]
-
     action = getattr(module, operation["function"])
-
     inputType = operation["input"]
 
-    # Create
     if inputType == "create":
         fields = create(operation["type"]())
         results = action(fields)
 
-    # Update
     elif inputType == "update":
         fields = create(operation["type"]())
         key_dic, columns, conjunction = read(operation["type"]())
         results = action(fields, key_dic)
 
-    # Delete
     elif inputType == "delete":
         key_dic, columns, conjunction = read(operation["type"]())
         results = action(key_dic)
 
-    # Read
     elif inputType == "read":
         key_dic, columns, conjunction = read(operation["type"]())
         results = action(key_dic, columns, conjunction)
 
-    # Monthly rewards
     elif inputType == "monthly":
         year = int(input("Enter year: "))
         month = int(input("Enter month (1-12): "))
         results = action(year, month)
 
-    # Quarterly rewards
     elif inputType == "quarterly":
         year = int(input("Enter year: "))
         quarter = int(input("Enter quarter (1-4): "))
         results = action(year, quarter)
+
+    elif inputType == "increase":
+        storeID = int(input("Enter store ID: "))
+        productID = int(input("Enter product ID: "))
+        amount = int(input("Enter quantity to add: "))
+        results = action(storeID, productID, amount)
+
+    elif inputType == "transaction":
+        transactionID = int(input("Enter transaction ID: "))
+        storeID = int(input("Enter store ID: "))
+        customerID = int(input("Enter customer ID: "))
+        staffID = int(input("Enter staff ID: "))
+
+        saleDate = date.fromisoformat(
+            input("Enter sale date (YYYY-MM-DD): ")
+        )
+
+        items = []
+        itemCount = int(input("How many different products are being purchased? "))
+
+        for i in range(itemCount):
+            productID = int(input(f"Enter product ID for item {i + 1}: "))
+            quantity = int(input(f"Enter quantity for item {i + 1}: "))
+            items.append((productID, quantity))
+
+        results = action(
+            transactionID,
+            storeID,
+            customerID,
+            staffID,
+            saleDate,
+            items
+        )
 
     else:
         print("Unknown input type.")
         return
 
     if results is not None:
-        for row in results:
-            print(row)
+        if isinstance(results, (list, tuple)):
+            for row in results:
+                print(row)
+        else:
+            print(results)
 
 
 while True:
