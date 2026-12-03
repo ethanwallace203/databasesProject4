@@ -83,4 +83,3 @@ def createCustomerReport(customerId, startDate, endDate):
             """
             cursor.execute(sql, (customerId, startDate, endDate))
             return cursor.fetchall()
-
