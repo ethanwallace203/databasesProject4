@@ -118,8 +118,8 @@ operationMap = {
     },
 
     5: {  # Inventory
-        1: {"function": "create_inventory", "input": "create", "type": Stock},
-        2: {"function": "update_inventory", "input": "update", "type": Stock},
+        1: {"function": "increase_inventory", "input": "create", "type": Stock},
+        2: {"function": "remove_inventory", "input": "update", "type": Stock},
         3: {"function": "delete_inventory", "input": "delete", "type": Stock},
         4: {"function": "select_inventory", "input": "read", "type": Stock},
         5: {"function": "increaseInventory", "input": "increase", "type": None}
@@ -136,16 +136,15 @@ operationMap = {
     7: {  # Sales
         1: {"function": "create_sale", "input": "create", "type": None},
         2: {"function": "update_sale", "input": "update", "type": None},
-        3: {"function": "select_sale", "input": "read", "type": None}
     },
 
     8: {  # Rewards
-        1: {"function": "monthlyReward", "input": "monthly"},
-        2: {"function": "quarterlyReward", "input": "quarterly"}
+        1: {"function": "monthlyReward", "input": "customerReward"},
+        2: {"function": "quarterlyReward", "input": "staffReward"}
     },
 
     9: {  # Transaction
-        1: {"function": "recordTransaction", "input": "transaction", "type": None}
+        1: {"function": "recordTransaction", "input": "storeTransactionBuilder", "type": None}
     }
 }
 
@@ -189,51 +188,22 @@ def getOperation(desiredOperation):
 
     return newOperation
 
-def runManageSales():
-    with open("scripts/salesScript.md") as salesScript:
-        print(salesScript)
+def getParameter(operationHandler, operationToExicute):
 
-def runOperation(desiredOperation, specificOperationAnswer):
+    operationData = operationMap.get(operationHandler).get(operationToExicute)
 
-    operation = operationMap.get(desiredOperation, {}).get(specificOperationAnswer)
-
-    if operation is None:
-        print("This operation has not been implemented yet.")
-        return
-
-    module = menuModules[desiredOperation]
-    action = getattr(module, operation["function"])
-    inputType = operation["input"]
-
-
-
-
-
-
-    elif inputType == "transaction":
-        
-
-    else:
-        print("Unknown input type.")
-        return
-
-    if results is not None:
-        if isinstance(results, (list, tuple)):
-            for row in results:
-                print(row)
-        else:
-            print(results)
+    operationData[]
 
 
 def swagaholics():
     while True:
-        desiredOperation = (
+        operationHandler = (
             homeMenu()
         )  # returns answer as a int to be mapped to the dictionary
-        if desiredOperation == 0:
+        if operationHandler == 0:
             print("\nHave a good day!!")
             break
-        specificOperationAnswer = getOperation(desiredOperation)
-        if specificOperationAnswer == 0:
+        operationToExicute = getOperation(operationHandler)
+        if operationToExicute == 0:
             continue
-        runOperation(desiredOperation, specificOperationAnswer)
+        getParameter(operationHandler, operationToExicute)

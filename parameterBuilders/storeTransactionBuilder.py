@@ -1,4 +1,4 @@
-import
+from datetime import date
 
 def storeTransactionBuilder():    
     transactionID = int(input("Enter transaction ID: "))
@@ -15,7 +15,7 @@ def storeTransactionBuilder():
 
     for i in range(itemCount):
         productID = int(input(f"Enter product ID for item {i + 1}: "))
-        quantity = int(input(f"Enter quantity for item {i + 1}: "))
+        quantity = int(input(f"Enter quantity of item {i + 1}: "))
         items.append((productID, quantity))
 
     return (
