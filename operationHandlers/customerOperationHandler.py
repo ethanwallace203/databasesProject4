@@ -3,7 +3,7 @@ from helpers.types import Member, Customer
 from pymysql import MySQLError
 from operationHandlers.crudFactory import insert, update, delete, select 
 
-def create(fields: Customer):
+def createCustomer(fields: Customer):
     customerInsert = insert("CUSTOMER")
     conn = connect()
     with conn:
@@ -16,15 +16,12 @@ def create(fields: Customer):
             print("Failed: ", e)
 
 
-def create(fields: Member):
-    customerInsert = insert("CUSTOMER")
+def createMember(fields: Member):
     memberInsert = insert("MEMBER")
-    customer = Customer(customerID=fields.customerID)
     conn = connect()
     with conn:
         try:
             with conn.cursor() as cursor:
-                customerInsert(cursor, customer)
                 memberInsert(cursor, fields)
             conn.commit()
         except MySQLError as e:

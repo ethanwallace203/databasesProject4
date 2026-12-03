@@ -4,8 +4,8 @@ from decimal import Decimal
 from helpers.functions import connect
 from helpers.types import Transaction, TransactionItem
 from pymysql import MySQLError
-from crudFactory import insert
-from inventoryOperationHandler import decreaseInventory, InsufficientStock
+from operationHandlers.crudFactory import insert
+from operationHandlers.inventoryOperationHandler import decreaseInventory, InsufficientStock
 
 
 def _getActivePrice(cursor, productID, saleDate):

@@ -68,18 +68,3 @@ class Discount:
     productID: int | None = None
     discountInfo: str | None = None
     dateValidity: datetime.date | None = None
-
-
-@dataclass
-class Stock:
-    storeID: int | None = None
-    productID: int | None = None
-    quantity: int | None = None
-
-
-@dataclass
-class SignUp:
-    customerID: int | None = None
-    staffID: int | None = None
-    storeID: int | None = None
-    dateOfSignUp: datetime.date | None = None

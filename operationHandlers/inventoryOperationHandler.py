@@ -1,7 +1,5 @@
 from helpers.functions import connect
-from helpers.types import Stock
 from pymysql import MySQLError
-from crudFactory import insert, update, delete, select
 
 
 class InsufficientStock(Exception):
@@ -13,59 +11,6 @@ class InsufficientStock(Exception):
             f"Insufficient stock for product {productID} at store {storeID}: "
             f"requested {amountRequested}"
         )
-
-
-def create_inventory(fields: Stock):
-    StockInsert = insert("Stock")
-    conn = connect()
-    with conn:
-        try:
-            with conn.cursor() as cursor:
-                StockInsert(cursor, fields)
-            conn.commit()
-        except MySQLError as e:
-            conn.rollback()
-            print("Failed: ", e)
-
-
-def update_inventory(fields: Stock, key_dic):
-    StockUpdate = update("Stock")
-    conn = connect()
-    with conn:
-        with conn.cursor() as cursor:
-            try:
-                StockUpdate(cursor, fields, key_dic)
-                conn.commit()
-            except MySQLError as e:
-                conn.rollback()
-                print("Failed: ", e)
-
-
-def delete_inventory(key_dic):
-    StockDelete = delete("Stock")
-    conn = connect()
-    with conn:
-        with conn.cursor() as cursor:
-            try:
-                StockDelete(cursor, key_dic)
-                conn.commit()
-            except MySQLError as e:
-                conn.rollback()
-                print("Failed: ", e)
-
-
-def select_inventory(key_dic, columns, conjunction):
-    StockSelect = select("Stock")
-    conn = connect()
-    with conn:
-        with conn.cursor() as cursor:
-            try:
-                return StockSelect(cursor, key_dic, columns, conjunction)
-            except MySQLError as e:
-                conn.rollback()
-                print("Failed: ", e)
-                return []
-
 
 def increaseInventory(storeID, productID, amount, cursor=None):
     if amount <= 0:

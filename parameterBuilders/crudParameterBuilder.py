@@ -1,5 +1,5 @@
 import dataclasses, re
-from helpers.rules import rules, converters
+from helpers.rules import rules
 from helpers.functions import boolChoice
 from decimal import InvalidOperation
 
@@ -14,7 +14,7 @@ def create(data):
     fieldList = [f.name for f in dataclasses.fields(data)]
     for field in fieldList:
         askField(data, field)
-    return data
+    return (data, )
 
 def read(data):
     fieldList = [f.name for f in dataclasses.fields(data)]
@@ -26,7 +26,7 @@ def read(data):
         rest = [f for f in fieldList if f not in columns]
         print("*, " + ", ".join(rest))
         if len(columns) < len(fieldList):
-            selectColumn = input("\nwhich column(s) do you wish to see").strip()
+            selectColumn = input("\nwhich column(s) do you wish to see\n").strip()
             if selectColumn == "*":
                 columns = list(fieldList)
                 break
@@ -48,7 +48,7 @@ def read(data):
         if key_dic:
             print(f"your filters so far {[key_dic]}")
         print(fieldList)
-        whereColumn = input("type which column you wish to filter for exactly:").strip()
+        whereColumn = input("\ntype which column you wish to filter for exactly:\n").strip()
         if whereColumn == "":
             if boolChoice("are you sure you do not want to use a filter"):
                 break
@@ -56,7 +56,7 @@ def read(data):
         if whereColumn not in fieldList:
             print("not a column")
             continue
-        filterTerm = input(f"type the term you wish to filer on {whereColumn} exactly:").strip()
+        filterTerm = input(f"\ntype the term you wish to filer on {whereColumn} exactly:\n").strip()
         key_dic[whereColumn] = filterTerm
 
         with open("scripts/conjuctionScript.md", "r", encoding="utf-8") as f:
@@ -74,7 +74,7 @@ def read(data):
                 continue
         if done:
             break
-    return columns, key_dic, conjunctions
+    return (columns, key_dic, conjunctions)
 
 def update(data):
     fieldList = [f.name for f in dataclasses.fields(data)]
@@ -82,7 +82,7 @@ def update(data):
     key_dic = {}
     while True:
         print(" ".join(fieldList))
-        field = input("what field do you wish to update").strip()
+        field = input("\nwhat field do you wish to update\n").strip()
         if field not in fieldList:
             print("not a valid field")
             continue
@@ -100,7 +100,7 @@ def update(data):
         if key_dic:
             print(f"your filters so far {[key_dic]}")
         print(fieldList)
-        whereColumn = input("type which column you wish to filter for exactly:").strip()
+        whereColumn = input("\ntype which column you wish to filter for exactly:\n").strip()
         if whereColumn == "":
             print("you must specifiy a filter")
             continue
@@ -115,7 +115,7 @@ def update(data):
         if boolChoice("want to add another filter?"):
             continue
         break
-    return data, key_dic
+    return (data, key_dic)
 
 def delete(data):
     fieldList = [f.name for f in dataclasses.fields(data)]
@@ -124,27 +124,28 @@ def delete(data):
         if key_dic:
             print(f"your filters so far {[key_dic]}")
         print(fieldList)
-        whereColumn = input("type which column you wish to filter for exactly:").strip()
+        whereColumn = input("\ntype which column you wish to filter for exactly:\n").strip()
         if whereColumn == "":
             print("must specify the filter")
             continue
         if whereColumn not in fieldList:
             print("not a column")
             continue
-        filterTerm = input(f"type the term you wish to filer on {whereColumn} exactly:").strip()
+        filterTerm = input(f"\ntype the term you wish to filer on {whereColumn} exactly:\n").strip()
         key_dic[whereColumn] = filterTerm
-        if not boolChoice("want to add another filter?"):
+        if boolChoice("want to add another filter?"):
             continue
         if not boolChoice("are you sure you want to do this?"):
-            continue
+            return None
         if not boolChoice("like sure, sure"):
-            continue
+            return None
         if not boolChoice("once you do this it can not be undone"):
-            continue
+            return None
         if not boolChoice("last chance"):
-            continue
+            return None
+
         break
-    return key_dic
+    return (key_dic,)
 
 def askField(data, field):
     required = ""
@@ -154,11 +155,11 @@ def askField(data, field):
     if fieldRules.get("required"):
         required += " This field is required"
     if "pattern" in fieldRules:
-        pattern = f"it must follow this pattern {fieldRules.get("pattern")}"
+        pattern = f" it must follow this pattern {fieldRules.get("pattern")}"
     if "maxLen" in fieldRules:
-        maxLen = f"max length of {fieldRules.get("maxLen")}"
+        maxLen = f" max length of {fieldRules.get("maxLen")}"
     while True:
-        text = input(f"input {field} exactly {pattern} {maxLen} {required}")
+        text = input(f"\ninput {field} exactly{pattern}{maxLen}{required}\n")
         if text == "":
             if fieldRules.get("required"):
                 print("\nthis field is required\n")
@@ -183,6 +184,9 @@ def askField(data, field):
             continue
         if "min" in fieldRules and text < fieldRules["min"]:
             print("value to small")
+            continue
+        if "max" in fieldRules and text > fieldRules["max"]:
+            print("value too large")
             continue
         setattr(data, field, text)
         return True

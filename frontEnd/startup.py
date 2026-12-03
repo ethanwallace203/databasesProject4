@@ -1,10 +1,9 @@
 import pymysql
 from pymysql.constants import CLIENT
-from operationHandlers import productOperationHandler, customerOperationHandler, discountOperationHandler, inventoryOperationHandler, rewardOperationHandler, salesOperationHandler, staffOperationHandler, storeOperationHandler, storeTransactionHandler, salesOperationHandler
-from parameterBuilders.crudParameterBuilder import create, read, update, delete
-from datetime import date
+from operationHandlers import productOperationHandler, customerOperationHandler, discountOperationHandler, inventoryOperationHandler, rewardOperationHandler, staffOperationHandler, storeOperationHandler, storeTransactionHandler, salesOperationHandler
+from parameterBuilders import TransactionparameterBuilder, crudParameterBuilder, customerParameterBuilder, rewardsParameterBuilder, salesParameterBuilder, inventoryParameterBuilder
 from helpers.types import (
-    Product, Staff, Store, Discount, Member, Stock
+    Product, Staff, Store, Discount, Member, Customer
 )
 
 conn = pymysql.connect(
@@ -40,16 +39,6 @@ managementSelection = {
     0: "Exit",
 }
 
-menuTypes = {
-    1: Product,
-    2: Discount,
-    3: Staff,
-    4: Store,
-    5: Stock,
-    6: Member,
-}
-
-
 paths = {
     1: "scripts/standardManagementScript.md",  # Products
     2: "scripts/standardManagementScript.md",  # Discounts
@@ -68,14 +57,26 @@ operationAmount = {
     2: 4,  # Discounts
     3: 4,  # Staff
     4: 4,  # Stores
-    5: 5,  # Inventory
-    6: 4,  # Customers
+    5: 4,  # Inventory
+    6: 5,  # Customers
     7: 3,  # Sales
     8: 2,  # Rewards
     9: 1,  # Transaction
 }
 
-menuModules = {
+parameterBuilders = {
+    1: crudParameterBuilder,
+    2: crudParameterBuilder,
+    3: crudParameterBuilder,
+    4: crudParameterBuilder,
+    5: inventoryParameterBuilder,
+    6: customerParameterBuilder,
+    7: salesParameterBuilder,
+    8: rewardsParameterBuilder,
+    9: TransactionparameterBuilder,
+}
+
+operationHandlers = {
     1: productOperationHandler,    # Manage Products
     2: discountOperationHandler,   # Manage Discounts
     3: staffOperationHandler,      # Manage Staff
@@ -90,70 +91,74 @@ menuModules = {
 
 operationMap = {
     1: {  # Products
-        1: {"function": "create_product", "input": "create", "type": Product},
-        2: {"function": "update_product", "input": "update", "type": Product},
-        3: {"function": "delete_product", "input": "delete", "type": Product},
-        4: {"function": "select_product", "input": "read", "type": Product}
+        1: {"function": "create", "input": "create", "type": Product},
+        2: {"function": "update", "input": "update", "type": Product},
+        3: {"function": "delete", "input": "delete", "type": Product},
+        4: {"function": "read", "input": "read", "type": Product}
     },
 
     2: {  # Discounts
-        1: {"function": "create_discount", "input": "create", "type": Discount},
-        2: {"function": "update_discount", "input": "update", "type": Discount},
-        3: {"function": "delete_discount", "input": "delete", "type": Discount},
-        4: {"function": "select_discount", "input": "read", "type": Discount}
+        1: {"function": "create", "input": "create", "type": Discount},
+        2: {"function": "update", "input": "update", "type": Discount},
+        3: {"function": "delete", "input": "delete", "type": Discount},
+        4: {"function": "read", "input": "read", "type": Discount}
     },
 
     3: {  # Staff
-        1: {"function": "create_staff", "input": "create", "type": Staff},
-        2: {"function": "update_staff", "input": "update", "type": Staff},
-        3: {"function": "delete_staff", "input": "delete", "type": Staff},
-        4: {"function": "select_staff", "input": "read", "type": Staff}
+        1: {"function": "create", "input": "create", "type": Staff},
+        2: {"function": "update", "input": "update", "type": Staff},
+        3: {"function": "delete", "input": "delete", "type": Staff},
+        4: {"function": "read", "input": "read", "type": Staff}
     },
 
     4: {  # Stores
-        1: {"function": "create_store", "input": "create", "type": Store},
-        2: {"function": "update_store", "input": "update", "type": Store},
-        3: {"function": "delete_store", "input": "delete", "type": Store},
-        4: {"function": "select_store", "input": "read", "type": Store}
+        1: {"function": "create", "input": "create", "type": Store},
+        2: {"function": "update", "input": "update", "type": Store},
+        3: {"function": "delete", "input": "delete", "type": Store},
+        4: {"function": "read", "input": "read", "type": Store}
     },
 
     5: {  # Inventory
-        1: {"function": "increase_inventory", "input": "create", "type": Stock},
-        2: {"function": "remove_inventory", "input": "update", "type": Stock},
-        3: {"function": "delete_inventory", "input": "delete", "type": Stock},
-        4: {"function": "select_inventory", "input": "read", "type": Stock},
-        5: {"function": "increaseInventory", "input": "increase", "type": None}
+        1: {"function": "increaseInventory", "input": "inventoryChangeBuilder", "type": None},
+        2: {"function": "decreaseInventory", "input": "inventoryChangeBuilder", "type": None},
+        3: {"function": "searchInventoryByStore", "input": "inventoryByStoreBuilder", "type": None},
+        4: {"function": "searchInventoryByProduct", "input": "inventoryByProductBuilder", "type": None}
     },
 
     6: {  # Customers
-        1: {"function": "create_customer", "input": "create", "type": Member},
-        2: {"function": "update_customer", "input": "update", "type": Member},
-        3: {"function": "delete_customer", "input": "delete", "type": Member},
-        4: {"function": "select_customer", "input": "read", "type": Member},
-        5: {"function": "select_customer", "input": "calculate", "type": Member},
+        1: {"function": "createCustomer", "input": "customerBuilder", "type": Customer},
+        2: {"function": "createMember", "input": "create", "type": Member},
+        3: {"function": "update", "input": "update", "type": Member},
+        4: {"function": "delete", "input": "delete", "type": Member},
+        5: {"function": "select", "input": "read", "type": Member},
     },
 
     7: {  # Sales
-        1: {"function": "create_sale", "input": "create", "type": None},
-        2: {"function": "update_sale", "input": "update", "type": None},
+        1: {"function": "totalSales", "input": "salesParamBuilder"},
+        2: {"function": "totalSales", "input": "salesParamBuilder"},
+        3: {"function": "totalSales", "input": "salesParamBuilder"},
     },
 
     8: {  # Rewards
         1: {"function": "monthlyReward", "input": "customerReward"},
-        2: {"function": "quarterlyReward", "input": "staffReward"}
+        2: {"function": "quarterlyReward", "input": "staffReward"},
     },
 
     9: {  # Transaction
-        1: {"function": "recordTransaction", "input": "storeTransactionBuilder", "type": None}
+        1: {"function": "recordTransaction", "input": "storeTransactionParamBuilder", "type": None}
     }
 }
 
 def homeMenu():
     with open("scripts/startupScript.md", "r", encoding="utf-8") as f:
         print(f.read())  # get text from the scripts folder
-
-    answer = int(input())  # type check answer
-
+    while True: 
+        try:
+            answer = int(input()) # type check answer
+            break
+        except ValueError:
+            print("\nplease type a number\n") 
+            continue
     if 0 > answer or answer > 9:
         print("\nanswer must be within 0 and 9\n")
         input("press enter to continue")
@@ -177,10 +182,17 @@ def getOperation(desiredOperation):
     )  # insert the desired operation name into the md
     print(formated)
 
-    newOperation = int(input())  # type check answer
+    while True:
+        newOperation = input()  # type check answer
+        try:
+            newOperation = int(newOperation)
+            break
+        except ValueError:
+            print("\nplease type a number\n") 
+            continue
 
     if newOperation > operationAmount[desiredOperation] or newOperation < 0:
-        print("\nanswer must be within 1 and 4\n")
+        print(f"\nanswer must be within 1 and {operationAmount[desiredOperation]}\n")
         input("press enter to continue")
         newOperation = getOperation(
             desiredOperation
@@ -188,22 +200,36 @@ def getOperation(desiredOperation):
 
     return newOperation
 
-def getParameter(operationHandler, operationToExicute):
+def executeRequest(module, operationToExicute):
 
-    operationData = operationMap.get(operationHandler).get(operationToExicute)
+    operationData = operationMap.get(module).get(operationToExicute)
 
-    operationData[]
+    builderModule = parameterBuilders[module]
+    builder = getattr(builderModule, operationData["input"])
 
+    dataType = operationData.get("type")
+    if module == 7:
+        parameters = builder(operationToExicute)
+    elif dataType:
+        parameters = builder(dataType())
+    else: 
+        parameters = builder()
+
+    handlerModule = operationHandlers[module]
+    handler = getattr(handlerModule, operationData["function"])
+    output = handler(*parameters)
+    if output is not None:
+        print(output)
 
 def swagaholics():
     while True:
-        operationHandler = (
+        module = (
             homeMenu()
         )  # returns answer as a int to be mapped to the dictionary
-        if operationHandler == 0:
+        if module == 0:
             print("\nHave a good day!!")
             break
-        operationToExicute = getOperation(operationHandler)
+        operationToExicute = getOperation(module)
         if operationToExicute == 0:
             continue
-        getParameter(operationHandler, operationToExicute)
+        executeRequest(module, operationToExicute)

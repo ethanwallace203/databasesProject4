@@ -1,25 +1,10 @@
-import dataclasses, re
+import re
 from datetime import date
-from helpers.rules import rules, converters
 from pathlib import Path
 
 SALES_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "salesScript.md"
 
-def read():
-    menu = SALES_SCRIPT.read_text(encoding="utf-8").rstrip()
-
-    while True:
-        choice = input(menu + " ").strip()
-
-        if choice == "0":
-            return None
-
-        if choice in ("1", "2", "3"):
-            option = int(choice)
-            break
-
-        print("Invalid choice. Enter 1, 2, 3, or 0 to go back.\n")
-
+def salesParamBuilder(option):
     while True:
         try:
             store_id = int(input("Enter the store ID: ").strip())
@@ -45,4 +30,4 @@ def read():
             except ValueError:
                 pass
         print("Enter a valid value in the format shown.")
-    return option, store_id, selected_date
+    return (option, store_id, selected_date)

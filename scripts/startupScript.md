@@ -6,7 +6,7 @@ Which task would you like to perform?
 3. Manage Staff
 4. Manage Stores
 5. Manage Inventory
-6. Manage Members
+6. Manage Customers
 7. Manage Sales
 8. Manage Rewards
 9. Complete a Transaction

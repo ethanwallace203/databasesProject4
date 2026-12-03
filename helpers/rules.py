@@ -3,6 +3,9 @@ from decimal import Decimal
 
 toDate = date.fromisoformat
 
+moneyMax = Decimal("99999999.99")   # NUMERIC(10, 2)
+intMax = 2147483647                 # INT
+
 def toBool(text):
     value = text.strip().lower()
     if value in ("yes", "y", "true", "1"):
@@ -44,8 +47,8 @@ rules = {
     "Product": {
         "productID":   {"type": int, "required": True, "unique": True},
         "productName": {"type": str, "required": True, "maxLen": 50},
-        "buyPrice":    {"type": Decimal, "required": True, "min": 0},
-        "sellPrice":   {"type": Decimal, "required": True, "min": 0},
+        "buyPrice":    {"type": Decimal, "required": True, "min": 0, "max": moneyMax},
+        "sellPrice":   {"type": Decimal, "required": True, "min": 0, "max": moneyMax},
     },
     "Transaction": {
         "transactionID": {"type": int, "required": True, "unique": True},
@@ -53,7 +56,7 @@ rules = {
         "staffID":       {"type": int, "required": True, "fk": ("Staff", "staffID")},
         "storeID":       {"type": int, "required": True, "fk": ("Store", "storeID")},
         "date":          {"type": toDate},
-        "totalAmount":   {"type": Decimal, "required": True, "min": 0},
+        "totalAmount":   {"type": Decimal, "required": True, "min": 0, "max": moneyMax},
     },
     "TransactionItem": {
         "transactionID": {"type": int, "required": True, "fk": ("Transaction", "transactionID")},
@@ -62,7 +65,8 @@ rules = {
     },
     "Discount": {
         "productID":    {"type": int, "required": True, "unique": True, "fk": ("Product", "productID")},
-        "discountInfo": {"type": str, "required": True, "maxLen": 100},
+        "discountInt":  {"type": int, "required": True, "min": 0},
+        "isRate":       {"type": toBool, "required": True},
         "dateValidity": {"type": toDate, "required": True},
     },
     "Stock": {

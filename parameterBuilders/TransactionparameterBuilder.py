@@ -1,6 +1,6 @@
 from datetime import date
 
-def storeTransactionBuilder():    
+def storeTransactionParamBuilder():    
     transactionID = int(input("Enter transaction ID: "))
     storeID = int(input("Enter store ID: "))
     customerID = int(input("Enter customer ID: "))
