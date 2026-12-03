@@ -1,7 +1,7 @@
 import dataclasses
 
 
-def insert(table):
+def crudInsert(table):
     def newInsert(cursor, data):
         sql, valueTuple = insertBuilder(data, table)
         cursor.execute(sql, valueTuple)
@@ -20,7 +20,7 @@ def insertBuilder(data, table):
     return f"INSERT INTO {table} ({columnString}) VALUES ({placeHolderString})", valueTuple
 
 
-def update(table):
+def crudUpdate(table):
     def newUpdate(cursor, data, key_dic):
         sql, valueTuple = updateBuilder(data, table, key_dic)
         cursor.execute(sql, valueTuple)
@@ -48,7 +48,7 @@ def updateBuilder(data, table, key_dic):
     return f"UPDATE {table} SET {updateString} WHERE {whereString}", valueTuple
 
 
-def delete(table):
+def crudDelete(table):
     def newDelete(cursor, key_dic): #key_dic is column: term
         sql, valueTuple = deleteBuilder(table, key_dic)
         cursor.execute(sql, valueTuple)
@@ -62,7 +62,7 @@ def deleteBuilder(table, key_dic): #key_dic is column: term
     whereString = " AND ".join(keyList)
     return f"DELETE FROM {table} WHERE {whereString}", tuple(key_dic.values())
 
-def select(table): 
+def crudSelect(table): 
     def newSelect(cursor, key_dic, columns, conjunctions): #key_dic is column: term
         sql, valueTuple = selectBuilder(table, columns, key_dic, conjunctions)
         cursor.execute(sql, valueTuple)

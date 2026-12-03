@@ -56,7 +56,7 @@ def read(data):
         if whereColumn not in fieldList:
             print("not a column")
             continue
-        filterTerm = input(f"\ntype the term you wish to filer on {whereColumn} exactly:\n").strip()
+        filterTerm = input(f"\ntype the term you wish to filter on {whereColumn} exactly:\n").strip()
         key_dic[whereColumn] = filterTerm
 
         with open("scripts/conjuctionScript.md", "r", encoding="utf-8") as f:
@@ -102,15 +102,12 @@ def update(data):
         print(fieldList)
         whereColumn = input("\ntype which column you wish to filter for exactly:\n").strip()
         if whereColumn == "":
-            print("you must specifiy a filter")
+            print("\nyou must specifiy a filter")
             continue
         if whereColumn not in fieldList:
-            print("not a column")
+            print("\nnot a column")
             continue
-        if whereColumn in updatedList:
-            print("that column is being updated, pick another to filter on")
-            continue
-        filterTerm = input(f"type the term you wish to filer on {whereColumn} exactly:").strip()
+        filterTerm = input(f"type the term you wish to filer on {whereColumn} exactly:\n\n").strip()
         key_dic[whereColumn] = filterTerm
         if boolChoice("want to add another filter?"):
             continue
@@ -159,7 +156,7 @@ def askField(data, field):
     if "maxLen" in fieldRules:
         maxLen = f" max length of {fieldRules.get("maxLen")}"
     while True:
-        text = input(f"\ninput {field} exactly{pattern}{maxLen}{required}\n")
+        text = input(f"\ninput new {field} exactly{pattern}{maxLen}{required}\n")
         if text == "":
             if fieldRules.get("required"):
                 print("\nthis field is required\n")

@@ -5,6 +5,7 @@ from parameterBuilders import TransactionparameterBuilder, crudParameterBuilder,
 from helpers.types import (
     Product, Staff, Store, Discount, Member, Customer
 )
+from helpers.functions import printTable
 
 conn = pymysql.connect(
     host="localhost", user="root", passwd="root", client_flag=CLIENT.MULTI_STATEMENTS
@@ -58,7 +59,7 @@ operationAmount = {
     3: 4,  # Staff
     4: 4,  # Stores
     5: 4,  # Inventory
-    6: 5,  # Customers
+    6: 6,  # Customers
     7: 3,  # Sales
     8: 2,  # Rewards
     9: 1,  # Transaction
@@ -94,28 +95,28 @@ operationMap = {
         1: {"function": "create", "input": "create", "type": Product},
         2: {"function": "update", "input": "update", "type": Product},
         3: {"function": "delete", "input": "delete", "type": Product},
-        4: {"function": "read", "input": "read", "type": Product}
+        4: {"function": "select", "input": "read", "type": Product}
     },
 
     2: {  # Discounts
         1: {"function": "create", "input": "create", "type": Discount},
         2: {"function": "update", "input": "update", "type": Discount},
         3: {"function": "delete", "input": "delete", "type": Discount},
-        4: {"function": "read", "input": "read", "type": Discount}
+        4: {"function": "select", "input": "read", "type": Discount}
     },
 
     3: {  # Staff
         1: {"function": "create", "input": "create", "type": Staff},
         2: {"function": "update", "input": "update", "type": Staff},
         3: {"function": "delete", "input": "delete", "type": Staff},
-        4: {"function": "read", "input": "read", "type": Staff}
+        4: {"function": "select", "input": "read", "type": Staff}
     },
 
     4: {  # Stores
         1: {"function": "create", "input": "create", "type": Store},
         2: {"function": "update", "input": "update", "type": Store},
         3: {"function": "delete", "input": "delete", "type": Store},
-        4: {"function": "read", "input": "read", "type": Store}
+        4: {"function": "select", "input": "read", "type": Store}
     },
 
     5: {  # Inventory
@@ -126,11 +127,12 @@ operationMap = {
     },
 
     6: {  # Customers
-        1: {"function": "createCustomer", "input": "customerBuilder", "type": Customer},
+        1: {"function": "createCustomer", "input": "create", "type": Customer},
         2: {"function": "createMember", "input": "create", "type": Member},
         3: {"function": "update", "input": "update", "type": Member},
         4: {"function": "delete", "input": "delete", "type": Member},
         5: {"function": "select", "input": "read", "type": Member},
+        6: {"function": "createCustomerReport", "input": "spendReportBuilder", "type": None},
     },
 
     7: {  # Sales
@@ -218,7 +220,11 @@ def executeRequest(module, operationToExicute):
     handlerModule = operationHandlers[module]
     handler = getattr(handlerModule, operationData["function"])
     output = handler(*parameters)
-    if output is not None:
+    if output is None:
+        return
+    if operationData["input"] == "read":
+        printTable(parameters[0], output)   # parameters[0] is the columns list
+    else:
         print(output)
 
 def swagaholics():
@@ -233,3 +239,6 @@ def swagaholics():
         if operationToExicute == 0:
             continue
         executeRequest(module, operationToExicute)
+        
+        print("\nyour process has been exicuted")
+        input("press enter to continue")

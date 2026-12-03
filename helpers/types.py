@@ -66,5 +66,6 @@ class TransactionItem:
 @dataclass
 class Discount:
     productID: int | None = None
-    discountInfo: str | None = None
+    discountInt: int | None = None
+    isRate: bool | None = None
     dateValidity: datetime.date | None = None

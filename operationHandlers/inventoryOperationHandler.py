@@ -74,18 +74,18 @@ def decreaseInventory(storeID, productID, amount, cursor=None):
                 return False
 
 
-def searchInventoryByStore(storeID):
+def searchInventoryByStore(storeID, productID):
     sql = """
         SELECT s.productID, p.productName, s.quantity
         FROM Stock s
         JOIN Product p ON s.productID = p.productID
-        WHERE s.storeID = %s
+        WHERE s.storeID = %s AND s.productID = %s
     """
     conn = connect()
     with conn:
         with conn.cursor() as cursor:
             try:
-                cursor.execute(sql, (storeID,))
+                cursor.execute(sql, (storeID, productID))
                 return cursor.fetchall()
             except MySQLError as e:
                 conn.rollback()

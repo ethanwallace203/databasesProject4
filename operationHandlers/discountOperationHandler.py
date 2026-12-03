@@ -1,11 +1,11 @@
 from helpers.functions import connect
 from helpers.types import Discount
 from pymysql import MySQLError
-from operationHandlers.crudFactory import insert, update, delete, select 
+from operationHandlers.crudFactory import crudInsert, crudUpdate, crudSelect, crudDelete
 
 
 def create(fields: Discount):
-    DiscountInsert = insert("DISCOUNT")
+    DiscountInsert = crudInsert("DISCOUNT")
     conn = connect()
     with conn:
         try:
@@ -18,7 +18,7 @@ def create(fields: Discount):
 
 
 def update(fields: Discount, key_dic):
-    DiscountUpdate = update("DISCOUNT")
+    DiscountUpdate = crudUpdate("DISCOUNT")
     conn = connect()
     with conn:
         with conn.cursor() as cursor:
@@ -31,7 +31,7 @@ def update(fields: Discount, key_dic):
 
 
 def delete(key_dic):
-    DiscountDelete = delete("DISCOUNT")
+    DiscountDelete = crudDelete("DISCOUNT")
     conn = connect()
     with conn:
         with conn.cursor() as cursor:
@@ -42,8 +42,8 @@ def delete(key_dic):
                 conn.rollback()
                 print("Failed: ", e)
 
-def select(key_dic, columns, conjunction):
-    DiscountSelect = select("DISCOUNT")
+def select(columns, key_dic, conjunction):
+    DiscountSelect = crudSelect("DISCOUNT")
     conn = connect()
     with conn:
         with conn.cursor() as cursor:

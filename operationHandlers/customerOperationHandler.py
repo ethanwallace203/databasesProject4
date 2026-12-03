@@ -1,10 +1,10 @@
 from helpers.functions import connect
 from helpers.types import Member, Customer
 from pymysql import MySQLError
-from operationHandlers.crudFactory import insert, update, delete, select 
+from operationHandlers.crudFactory import crudInsert, crudUpdate, crudSelect, crudDelete
 
 def createCustomer(fields: Customer):
-    customerInsert = insert("CUSTOMER")
+    customerInsert = crudInsert("CUSTOMER")
     conn = connect()
     with conn:
         try:
@@ -17,7 +17,7 @@ def createCustomer(fields: Customer):
 
 
 def createMember(fields: Member):
-    memberInsert = insert("MEMBER")
+    memberInsert = crudInsert("MEMBER")
     conn = connect()
     with conn:
         try:
@@ -30,7 +30,7 @@ def createMember(fields: Member):
 
 
 def update(fields: Member, key_dic):
-    MemberUpdate = update("MEMBER")
+    MemberUpdate = crudUpdate("MEMBER")
     conn = connect()
     with conn:
         with conn.cursor() as cursor:
@@ -43,7 +43,7 @@ def update(fields: Member, key_dic):
 
 
 def delete(key_dic):
-    MemberDelete = delete("MEMBER")
+    MemberDelete = crudDelete("MEMBER")
     conn = connect()
     with conn:
         with conn.cursor() as cursor:
@@ -54,8 +54,8 @@ def delete(key_dic):
                 conn.rollback()
                 print("Failed: ", e)
 
-def select(key_dic, columns, conjunction):
-    MemberSelect = select("MEMBER")
+def select(columns, key_dic, conjunction):
+    MemberSelect = crudSelect("MEMBER")
     conn = connect()
     with conn:
         with conn.cursor() as cursor:

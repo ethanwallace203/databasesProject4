@@ -25,7 +25,7 @@ def monthlyReward(year, month):
                 for result in results:
                     print("Customer ID:", result[0])
                     print("Total spent:", result[1])
- 
+                    print("\n\n\n\n")
                 return results
  
             except MySQLError as e:

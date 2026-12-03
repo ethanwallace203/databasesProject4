@@ -7,7 +7,8 @@ def inventoryChangeBuilder():
 
 def inventoryByStoreBuilder():            
     storeID = int(input("Enter store ID: "))
-    return (storeID,)
+    productID = int(input("Enter product ID: "))
+    return (storeID, productID)
 
 
 def inventoryByProductBuilder(): 

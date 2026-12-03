@@ -4,7 +4,7 @@ from decimal import Decimal
 from helpers.functions import connect
 from helpers.types import Transaction, TransactionItem
 from pymysql import MySQLError
-from operationHandlers.crudFactory import insert
+from operationHandlers.crudFactory import crudInsert
 from operationHandlers.inventoryOperationHandler import decreaseInventory, InsufficientStock
 
 
@@ -68,7 +68,7 @@ def recordTransaction(transactionID, storeID, customerID, staffID, saleDate, ite
 
                     decreaseInventory(storeID, productID, quantity, cursor=cursor)
 
-                transactionInsert = insert("Transaction")
+                transactionInsert = crudInsert("Transaction")
                 transactionInsert(
                     cursor,
                     Transaction(
@@ -81,7 +81,7 @@ def recordTransaction(transactionID, storeID, customerID, staffID, saleDate, ite
                     ),
                 )
 
-                itemInsert = insert("TransactionItem")
+                itemInsert = crudInsert("TransactionItem")
                 for productID, quantity in itemRows:
                     itemInsert(
                         cursor,
